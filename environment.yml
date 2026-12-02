@@ -1,0 +1,13 @@
+
+name: mask-distance
+
+channels:
+  - pytorch
+  - defaults
+
+dependencies:
+  - python=3.11
+  - pytorch
+  - cpuonly
+  - pytest
+  - numpy
