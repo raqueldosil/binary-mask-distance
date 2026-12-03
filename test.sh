@@ -3,9 +3,13 @@
 
 set -e
 
-# echo "Activating Conda environment..."
+echo "Creating Conda environment..."
 
-# conda activate mask-distance
+conda env create -f environment.yml
+
+echo "Activating Conda environment..."
+
+eval "$(conda shell.bash hook)" && conda activate mask-distance
 
 echo "Running tests..."
 
