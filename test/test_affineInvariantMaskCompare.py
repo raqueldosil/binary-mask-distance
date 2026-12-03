@@ -1,5 +1,6 @@
 import pytest
 import torch
+import cv2
 
 from affineInvariantMaskCompare import AffineInvariantMaskCompare
 
@@ -13,9 +14,16 @@ def metric():
 def device():
     return torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
+@pytest.fixture
+def real_mask(device):
+    """Load real binary mask from file"""
+    mask = cv2.imread("test/fixtures/panel_18_calco.png", cv2.IMREAD_GRAYSCALE)
+
+    # Convert to binary mask (0 and 1)
+    return (mask > 0).astype("uint8")
 
 @pytest.fixture
-def sample_mask(device):
+def synthetic_mask(device):
     """Create a non-symmetric binary mask with a nontrivial shape."""
     mask = torch.zeros(1, 1, 128, 128, device=device)
 
@@ -40,7 +48,13 @@ def sample_mask(device):
     mask[0, 0] = (ellipse | extension).float()
     return mask
 
-
+@pytest.mark.parametrize(
+    "sample_mask",
+    [
+        synthetic_mask(),
+        real_mask()
+    ]
+)
 def test_moments(metric, sample_mask):
     moments = metric.moments(sample_mask)
 
